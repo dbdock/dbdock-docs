@@ -3,6 +3,20 @@ title: 'FAQ'
 description: 'Quick answers to common questions.'
 ---
 
+## Changes and checkpoints
+
+### What does DBDock record?
+
+One row per change: the time, the person or agent, the deploy or session, what changed, and the ID of the checkpoint saved before it. See [Changes and checkpoints](/cloud/changes).
+
+### Can DBDock see every change to my database?
+
+No. It only sees changes that go through DBDock. If a person, a script or an AI agent runs SQL with the database URL directly, there is no record and no checkpoint for that change.
+
+### Can I restore my database to any point in time?
+
+No. DBDock restores a checkpoint or a backup, which is a full copy of the database at one moment. It is not point-in-time recovery. A restore also removes writes made after that moment, such as new orders or signups.
+
 ## Supported databases
 
 ### Which databases does DBDock support?
@@ -56,7 +70,7 @@ Think of DBDock as the toolkit around your database dump tools.
 
 ### Is there a hosted DBDock?
 
-The CLI is self-hosted. The [DBDock web app](https://dbdock.xyz) adds a dashboard, managed storage, schedules, alerts, analytics, and billing tiers on top of the same engine layer.
+The CLI is self-hosted. The [DBDock web app](https://dbdock.xyz) adds change records, managed storage, schedules, alerts and billing tiers on top of the same engine layer.
 
 ### Is there a GUI?
 

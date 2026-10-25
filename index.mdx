@@ -1,96 +1,80 @@
 ---
 title: "DBDock Documentation"
-description: "DBDock is a database toolkit for PostgreSQL and MongoDB — backups, restores, database copies, and cross-database migrations. Use the open-source CLI, the managed cloud dashboard, or both, kept in sync."
+description: "DBDock shows what changed in your database, who changed it, and lets you put it back. Start here: what DBDock records, when it saves a checkpoint, how to restore it, and what it cannot see."
 icon: "house"
 ---
 
-DBDock handles the database chores you'd rather not write scripts for: **backups, restores, database copies, scheduling, and cross-database migrations** — with encryption, compression, and multi-cloud storage built in.
+DBDock shows what changed in your database, who changed it, and lets you put it back.
 
-There are two ways to use it, and they work together:
+Before a change runs, DBDock saves a checkpoint of the database. Then it keeps a record: the time, the person, what changed and the checkpoint. If the change was bad, you restore that checkpoint.
+
+## What DBDock records
+
+One row per change: the time, the person or agent, the deploy or session, what changed, and the checkpoint ID. A record never holds your database password or your row data. [See what a record contains](/cloud/changes#what-dbdock-records).
+
+## When it saves a checkpoint
+
+Before you restore a backup or copy a database from the dashboard. If the checkpoint is not saved, the change does not run. [See when checkpoints are saved](/cloud/changes#when-dbdock-saves-a-checkpoint).
+
+## How to restore a checkpoint
+
+Open **Changes** in the [dashboard](https://dbdock.xyz/changes), find the change, and choose **Restore checkpoint**. A restore removes writes made after the checkpoint. [See how restore works](/cloud/changes#restore-a-checkpoint).
+
+## What it cannot see
+
+Changes made directly with your database URL. If SQL does not go through DBDock, there is no record and no checkpoint. [See the limits](/cloud/changes#what-dbdock-cannot-see).
+
+## Get started
 
 <CardGroup cols={2}>
-  <Card title="DBDock Cloud" icon="cloud" href="/cloud/overview">
-    A hosted dashboard at [dbdock.xyz](https://dbdock.xyz). Connect a database, schedule encrypted backups, and manage everything from the browser — no infrastructure to run.
+  <Card title="DBDock Cloud" icon="cloud" href="/get-started/quickstart-cloud">
+    The dashboard at [dbdock.xyz](https://dbdock.xyz). Connect a database and take your first backup in the browser.
   </Card>
-  <Card title="DBDock CLI" icon="terminal" href="/cli/overview">
-    An open-source, MIT-licensed command-line tool. Run backups and migrations locally or in CI, from a single `dbdock` command.
+  <Card title="DBDock CLI" icon="terminal" href="/get-started/quickstart">
+    An open-source, MIT-licensed command-line tool. Back up, restore and copy databases from your machine or CI.
   </Card>
 </CardGroup>
 
-<Note>
-  **They're the same toolkit.** [Cloud Sync](/cloud-sync/overview) links a local CLI project to your cloud dashboard, so you can automate from the terminal and monitor from the browser. Only non-secret metadata leaves your machine — [see what syncs](/cloud-sync/data-handling).
-</Note>
-
-## Pick your path
-
-<Steps>
-  <Step title="Just want a dashboard?">
-    Start with the [Cloud quickstart](/get-started/quickstart-cloud) — connect a database and take your first backup in the browser.
-  </Step>
-  <Step title="Prefer the terminal?">
-    Start with the [CLI quickstart](/get-started/quickstart) — install `dbdock` and back up a database in one command.
-  </Step>
-  <Step title="Want both?">
-    Do either quickstart, then run `dbdock login` and `dbdock sync` to [link the two](/cloud-sync/overview).
-  </Step>
-</Steps>
-
-## What you can do
+## Also in DBDock
 
 ```bash
-npx dbdock backup                              # Encrypted, compressed backup
-npx dbdock restore                             # Interactive point-in-time restore
-npx dbdock copydb "src_url" "dst_url"          # Clone a database, zero config
-npx dbdock migrate "mongo_url" "postgres_url"  # Cross-database migration
-npx dbdock login && npx dbdock sync            # Link this project to the cloud
+npx dbdock backup                              # Compressed backup, encrypted if you turn encryption on
+npx dbdock restore                             # Pick a backup and restore it
+npx dbdock copydb "src_url" "dst_url"          # Copy one database into another
+npx dbdock migrate "mongo_url" "postgres_url"  # Move data from MongoDB to PostgreSQL
+npx dbdock login && npx dbdock sync            # Link this project to the dashboard
 ```
 
-## Features at a glance
-
 <CardGroup cols={2}>
-  <Card title="Backups & restores" icon="shield-check" href="/cloud/backups">
-    PostgreSQL and MongoDB backups with AES-256-GCM encryption and zstd compression. Restore interactively or automate it.
+  <Card title="Backups and restore" icon="shield-check" href="/cloud/backups">
+    PostgreSQL, MySQL, MariaDB, SQL Server and Redis. Compressed with Brotli. Encrypted with AES-256-GCM on Pro and Business, or with your own key in the CLI.
   </Card>
   <Card title="Database copies" icon="copy" href="/cli/copydb">
-    Clone prod → staging → local with a single command. No dump files to babysit.
+    Copy production to staging, or staging to your laptop, with one command.
   </Card>
-  <Card title="Cross-database migration" icon="arrows-left-right" href="/migration/overview">
-    MongoDB ↔ PostgreSQL with automatic schema mapping, dry runs, and incremental syncs.
+  <Card title="MongoDB and PostgreSQL migration" icon="arrows-left-right" href="/migration/overview">
+    Move data between MongoDB and PostgreSQL, with schema mapping and dry runs.
   </Card>
-  <Card title="Scheduling" icon="calendar-days" href="/cloud/schedules">
-    Cron-based schedules that run in the cloud or from the CLI — with retries and run history.
+  <Card title="Schedules" icon="calendar-days" href="/cloud/schedules">
+    Run backups on a cron schedule, in the dashboard or from the CLI.
   </Card>
-  <Card title="Multi-cloud storage" icon="database" href="/cloud/storage">
-    DBDock managed storage, or bring your own: AWS S3, Cloudflare R2, Cloudinary, local disk.
+  <Card title="Storage" icon="database" href="/cloud/storage">
+    DBDock managed storage, or your own AWS S3, Cloudflare R2, Cloudinary or local disk.
   </Card>
   <Card title="Alerts" icon="bell" href="/alerts/overview">
-    Email, Slack, and webhooks for backup success, failure, and schedule events.
+    Email, Slack and webhooks when a backup or schedule succeeds or fails.
   </Card>
-  <Card title="Analytics & admin panels" icon="chart-line" href="/cloud/overview">
-    Track database growth over time and build no-code admin dashboards from your data.
+  <Card title="Security" icon="lock" href="/security/overview">
+    Encrypted credentials, secrets kept in environment variables, and metadata-only cloud sync.
   </Card>
-  <Card title="Security-first" icon="lock" href="/security/overview">
-    Encryption by default, secrets kept in environment variables, and metadata-only cloud sync.
-  </Card>
-</CardGroup>
-
-## Popular pages
-
-<CardGroup cols={3}>
   <Card title="Cloud Sync" icon="cloud-arrow-up" href="/cloud-sync/overview">
-    Link the CLI to your dashboard.
-  </Card>
-  <Card title="Security" icon="shield" href="/security/overview">
-    How DBDock protects your data.
-  </Card>
-  <Card title="CLI Reference" icon="terminal" href="/cli/overview">
-    Every command and flag.
+    Link a local CLI project to your dashboard. Only non-secret metadata leaves your machine.
   </Card>
 </CardGroup>
 
 ## Get help
 
-- [Dashboard](https://dbdock.xyz) — the DBDock Cloud web app
-- [Troubleshooting](/help/troubleshooting) — common issues and fixes
-- [FAQ](/help/faq) — quick answers
-- [GitHub](https://github.com/dbdock/dbdock) — source, issues, and discussions
+- [Dashboard](https://dbdock.xyz): the DBDock Cloud web app
+- [Troubleshooting](/help/troubleshooting): common issues and fixes
+- [FAQ](/help/faq): quick answers
+- [GitHub](https://github.com/dbdock/dbdock): source, issues and discussions

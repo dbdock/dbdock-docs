@@ -56,7 +56,7 @@ Set format in `dbdock.config.json`:
 
 ## Compression
 
-DBDock uses [zstd](https://github.com/facebook/zstd) for compression. zstd is fast and compresses roughly as well as gzip at higher levels.
+DBDock compresses backups with [Brotli](https://github.com/google/brotli), using the zlib module built into Node.js. The level sets the Brotli quality: higher levels make smaller files and take longer.
 
 - **Level 0** — no compression
 - **Level 6** (default) — balanced

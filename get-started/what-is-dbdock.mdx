@@ -1,10 +1,14 @@
 ---
 title: "What is DBDock?"
-description: "An overview of DBDock — the open-source CLI, the managed cloud dashboard, supported databases, and how the two surfaces stay in sync."
+description: "What DBDock does: a checkpoint before a change, a record of the change, and a way back. Plus the CLI, the dashboard and the databases each supports."
 icon: "circle-question"
 ---
 
-DBDock is a database operations toolkit. It does the recurring, easy-to-get-wrong jobs — **backups, restores, copies, schedules, and cross-database migrations** — through one consistent tool, so you don't maintain a pile of `pg_dump`, `cron`, and upload scripts.
+DBDock shows what changed in your database, who changed it, and lets you put it back.
+
+Before a change runs, DBDock saves a checkpoint. Then it keeps a record of the change. If the change was bad, you restore that checkpoint. See [Changes and checkpoints](/cloud/changes).
+
+Under that sits the backup engine: backups, restores, copies and schedules, so you don't maintain your own `pg_dump`, `cron` and upload scripts.
 
 ## Two surfaces, one toolkit
 
@@ -13,7 +17,7 @@ DBDock is a database operations toolkit. It does the recurring, easy-to-get-wron
     The `dbdock` npm package. MIT licensed, self-hosted, runs anywhere Node.js runs — your laptop, a server, or CI. Nothing leaves your machine unless you ask it to.
   </Card>
   <Card title="Managed Cloud" icon="cloud">
-    The hosted dashboard at [dbdock.xyz](https://dbdock.xyz). Managed storage, scheduled jobs that run for you, team access, analytics, and alerts — no infrastructure to operate.
+    The hosted dashboard at [dbdock.xyz](https://dbdock.xyz). Change records, managed storage, schedules that run for you, team access and alerts. Nothing to host yourself.
   </Card>
 </CardGroup>
 
@@ -23,25 +27,26 @@ DBDock is a database operations toolkit. It does the recurring, easy-to-get-wron
 
 | Capability | PostgreSQL family | MySQL / MariaDB | SQL Server | MongoDB | Redis |
 |---|---|---|---|---|---|
-| Backup & restore | ✓ | ✓ | ✓ | Cloud connect only | ✓ |
+| Backup & restore | ✓ | ✓ | ✓ | No. Connect for migration only | ✓ |
 | Database copy (same engine) | ✓ | ✓ | ✓ | — | — |
 | Cross-database migration | ✓ (↔ MongoDB) | — | — | ✓ (↔ PostgreSQL) | — |
 
 <Info>
-  The **PostgreSQL family** includes PostgreSQL, CockroachDB, Redshift, and TimescaleDB. In DBDock Cloud you can connect nine database types; the CLI's backup engines cover the PostgreSQL family, MySQL/MariaDB, SQL Server, and Redis. Cross-database migration is MongoDB ↔ PostgreSQL.
+  The **PostgreSQL family** includes PostgreSQL, CockroachDB, Redshift and TimescaleDB. Backup and restore cover the PostgreSQL family, MySQL, MariaDB, SQL Server and Redis. MongoDB connects for migration with PostgreSQL. It is not backed up.
 </Info>
 
 ## What it's good at
 
-- **Reliable backups** — encrypted with AES-256-GCM and compressed with zstd, stored wherever you choose.
-- **Fast restores** — pick a backup and restore interactively, or automate it.
-- **Environment cloning** — copy prod to staging or staging to local with one command.
-- **Cross-database migration** — move between MongoDB and PostgreSQL with schema mapping and dry runs.
-- **Hands-off automation** — cron schedules that run in the cloud, with alerts when something needs your attention.
+- **A record of each change.** Who ran it, when, and the checkpoint saved before it.
+- **Backups.** Compressed with Brotli and stored wherever you choose. Encrypted with AES-256-GCM on Pro and Business, or with your own key in the CLI.
+- **Restores.** Put back a checkpoint or a backup. A restore returns the database to the moment the backup was taken, not to any time you pick.
+- **Copies.** Copy production to staging, or staging to your laptop, with one command.
+- **MongoDB and PostgreSQL migration.** Move data between them with schema mapping and dry runs.
+- **Schedules.** Cron schedules that run in the dashboard, with alerts when something fails.
 
 ## Who it's for
 
-DBDock is built for developers and teams who want dependable database operations without stitching tools together — whether you prefer a dashboard, a terminal, or both.
+DBDock is for small teams shipping on PostgreSQL or MySQL they already run. Usually the person on call is also the person who deploys the migration. Use the dashboard, the terminal, or both.
 
 <CardGroup cols={2}>
   <Card title="Start in the browser" icon="cloud" href="/get-started/quickstart-cloud">

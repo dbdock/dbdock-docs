@@ -1,6 +1,6 @@
 ---
 title: "DBDock Cloud"
-description: "DBDock Cloud is the managed dashboard at dbdock.xyz — connections, encrypted backups, scheduling, storage, migrations, analytics, alerts, teams, and admin panels, with nothing to self-host."
+description: "DBDock Cloud is the dashboard at dbdock.xyz: change records, checkpoints, connections, backups, schedules, storage, alerts and teams, with nothing to host yourself."
 icon: "cloud"
 ---
 
@@ -13,11 +13,14 @@ DBDock Cloud is the hosted version of DBDock, at [dbdock.xyz](https://dbdock.xyz
 ## What's inside
 
 <CardGroup cols={2}>
+  <Card title="Changes" icon="plus-minus" href="/cloud/changes">
+    A record of each change, with the checkpoint saved before it and a button to restore it.
+  </Card>
   <Card title="Connections" icon="plug" href="/cloud/connections">
-    Connect nine database types. Test reachability and track database size over time.
+    Connect PostgreSQL, MySQL, MariaDB, SQL Server, Redis, MongoDB and more. Test that each one is reachable.
   </Card>
   <Card title="Backups" icon="shield-check" href="/cloud/backups">
-    Encrypted, compressed backups on demand or on a schedule. Restore, retry, and download.
+    Compressed backups on demand or on a schedule, encrypted on Pro and Business. Restore, retry and download.
   </Card>
   <Card title="Storage" icon="database" href="/cloud/storage">
     DBDock managed storage, or bring your own S3, R2, or Cloudinary bucket.
@@ -31,14 +34,8 @@ DBDock Cloud is the hosted version of DBDock, at [dbdock.xyz](https://dbdock.xyz
   <Card title="Schedules" icon="calendar-days" href="/cloud/schedules">
     Cron-based automation with retries and full run history.
   </Card>
-  <Card title="Analytics" icon="chart-line" href="/cloud/overview">
-    Watch row counts and database sizes trend over time.
-  </Card>
   <Card title="Alerts" icon="bell" href="/alerts/overview">
     Email, Slack, and webhook notifications for job events.
-  </Card>
-  <Card title="Admin Panels" icon="table-cells" href="/cloud/overview">
-    Build no-code, shareable admin dashboards from a PostgreSQL database.
   </Card>
   <Card title="Team" icon="users" href="/cloud/teams">
     Invite people into a shared workspace to manage databases together.

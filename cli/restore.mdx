@@ -70,7 +70,7 @@ This is the same engine that powers `dbdock copydb` — see [Staging refresh gui
 1. **List** — fetches backup metadata from storage
 2. **Download** — streams from storage (S3/R2/Cloudinary/local)
 3. **Decrypt** (if encrypted) — AES-256-GCM using `DBDOCK_ENCRYPTION_SECRET`
-4. **Decompress** (if compressed) — zstd
+4. **Decompress** (if compressed) — Brotli
 5. **Restore** — runs `pg_restore` (or `psql` for plain format)
 
 ## Gotchas

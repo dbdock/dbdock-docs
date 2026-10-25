@@ -1,6 +1,6 @@
 ---
 title: "Security Overview"
-description: "How DBDock protects your databases, credentials, and backups — encryption by default, secrets kept out of config, tenant isolation in the cloud, and metadata-only sync."
+description: "How DBDock protects your databases, credentials and backups: AES-256-GCM encryption when you turn it on, secrets kept out of config, tenant isolation in the cloud, and metadata-only sync."
 icon: "shield"
 ---
 
@@ -10,7 +10,7 @@ DBDock handles sensitive things: database credentials, storage keys, and the con
 
 <CardGroup cols={2}>
   <Card title="Encrypt by design" icon="lock">
-    Backups are encrypted with AES-256-GCM. On DBDock Cloud paid plans, encryption is on by default.
+    Backups can be encrypted with AES-256-GCM. In DBDock Cloud this is available on Pro and Business, and you turn it on per backup or schedule. In the CLI you turn it on in config with your own key.
   </Card>
   <Card title="Secrets stay out of config" icon="file-shield">
     Passwords and keys live in environment variables, never in `dbdock.config.json`. Config is safe to commit.

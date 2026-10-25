@@ -108,9 +108,9 @@ Pick one provider. Each has its own dedicated page with setup instructions:
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `format` | `'custom' \| 'plain' \| 'directory' \| 'tar'` | `'custom'` | PostgreSQL backup format |
-| `compression.enabled` | boolean | `true` | Apply zstd compression |
-| `compression.level` | 0–11 | `6` | zstd compression level |
-| `encryption.enabled` | boolean | `true` | AES-256-GCM encryption |
+| `compression.enabled` | boolean | `true` | Apply Brotli compression |
+| `compression.level` | 0–11 | `6` | Brotli compression level |
+| `encryption.enabled` | boolean | `false` | AES-256-GCM encryption. Off unless you set it to `true` and provide a key |
 | `retention.enabled` | boolean | `true` | Enable automatic cleanup |
 | `retention.maxBackups` | number | `100` | Cap total backup count |
 | `retention.maxAgeDays` | number | `30` | Delete backups older than N days |

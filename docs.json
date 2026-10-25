@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "DBDock",
-  "description": "DBDock is a database toolkit for backups, restores, database copies, and cross-database migrations — as an open-source CLI and a managed cloud dashboard, kept in sync.",
+  "description": "DBDock shows what changed in your database, who changed it, and lets you put it back. A checkpoint before each change, a record of it, and a restore.",
   "logo": {
     "light": "/images/logo-primary.png",
     "dark": "/images/logo-white.png"
@@ -56,6 +56,7 @@
             "group": "DBDock Cloud",
             "pages": [
               "cloud/overview",
+              "cloud/changes",
               "cloud/connections",
               "cloud/backups",
               "cloud/storage",
