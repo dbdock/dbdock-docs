@@ -31,7 +31,7 @@ async function createBackup() {
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `format` | `'custom' \| 'plain' \| 'directory' \| 'tar'` | from config | PostgreSQL backup format |
-| `compress` | `boolean` | from config | Apply zstd compression |
+| `compress` | `boolean` | from config | Apply Brotli compression |
 | `encrypt` | `boolean` | from config | AES-256-GCM encryption |
 | `type` | `'full' \| 'schema' \| 'data'` | `'full'` | What to back up |
 

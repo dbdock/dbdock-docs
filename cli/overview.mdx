@@ -1,10 +1,10 @@
 ---
 title: "CLI Overview"
-description: "Every DBDock CLI command at a glance — setup, backups, restores, database copies, cross-database migration, schedules, and Cloud Sync (login, sync, open)."
+description: "Every DBDock CLI command at a glance: change records and checkpoints, backups, restores, database copies, cross-database migration, schedules, and Cloud Sync."
 icon: "terminal"
 ---
 
-DBDock ships a single command — `dbdock` — with subcommands for setup, backups, restores, migration, scheduling, and syncing to [DBDock Cloud](/cloud/overview). It's open source (MIT) and runs anywhere Node.js does. Each command has its own page with options and examples.
+DBDock ships a single command, `dbdock`, with subcommands for change records and checkpoints, setup, backups, restores, migration, scheduling, and syncing to [DBDock Cloud](/cloud/overview). It's open source (MIT) and runs anywhere Node.js does. Each command has its own page with options and examples.
 
 <Tip>
   No install needed to try it: `npx dbdock <command>`. To install globally, see [Installation](/get-started/installation).
@@ -12,12 +12,29 @@ DBDock ships a single command — `dbdock` — with subcommands for setup, backu
 
 ## Command index
 
+### Changes and checkpoints
+
+<CardGroup cols={2}>
+  <Card title="dbdock init" icon="wand-magic-sparkles" href="/cli/init">
+    Run your project's migration scripts through DBDock and create dbdock.config.ts. `--backups` sets up backups instead.
+  </Card>
+  <Card title="dbdock run" icon="play" href="/cli/run">
+    Save a checkpoint, run a migration or SQL file, and keep a record.
+  </Card>
+  <Card title="dbdock undo" icon="rotate-left" href="/cli/undo">
+    Put the database back to the checkpoint before the last change.
+  </Card>
+  <Card title="dbdock changes" icon="list" href="/cli/changes">
+    List recent changes, who made them and their checkpoints.
+  </Card>
+  <Card title="dbdock link" icon="link" href="/cli/link">
+    Send this project's changes to the dashboard, without your database URL.
+  </Card>
+</CardGroup>
+
 ### Setup
 
 <CardGroup cols={2}>
-  <Card title="dbdock init" icon="play" href="/cli/init">
-    Interactive setup wizard. Run once per project — it can also link the project to DBDock Cloud.
-  </Card>
   <Card title="dbdock migrate-config" icon="shield" href="/cli/migrate-config">
     Move legacy secrets from the config file into environment variables.
   </Card>

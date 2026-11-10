@@ -1,0 +1,32 @@
+---
+title: 'dbdock changes'
+description: 'List recent changes to the database, who made them, and the checkpoint saved before each.'
+---
+
+```bash
+npx dbdock changes
+npx dbdock changes --limit 30
+```
+
+```text
+When               Who                  Change                               Status     Checkpoint
+10 Nov 2026, 09:56 Claude Code (agent)  SQL operations: ALTER, DROP, UPDATE  Succeeded  cp_XC1dnSfsbSXoacCM_1uKm (local disk)
+10 Nov 2026, 09:54 ade                  SQL operations: DELETE               Succeeded  cp_4NUn4qlE5ZcvltdJGP_cT (local disk)
+10 Nov 2026, 09:53 ade                  1 table added, 7 columns added       Succeeded  cp_HzMuH8fntHLKJRRGYK4ei (local disk)
+
+Undo the latest: npx dbdock undo · an older one: npx dbdock undo <checkpoint>
+Changes made directly with the database URL are not recorded.
+```
+
+Newest first. Each row is one change that went through DBDock: when it started, who made it, what it did, how it ended, and the checkpoint saved before it.
+
+## Where the list comes from
+
+- **This machine.** Changes run from this directory, kept in `.dbdock/records`. A record that has not reached DBDock Cloud yet says **not sent**. [`dbdock sync`](/cli/sync) sends it.
+- **DBDock Cloud**, when the directory is [linked](/cli/link): changes made from other machines and from CI.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `--limit <count>` | How many changes to show. Default: 10. |

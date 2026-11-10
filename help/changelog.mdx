@@ -7,7 +7,46 @@ Full changelog lives in the repository: [dbdock/dbdock CHANGELOG.md](https://git
 
 Below is a high-level summary of notable releases.
 
-## 1.1.26 — Latest
+## 1.4.0 — Latest
+
+- `dbdock init` sets a project up once: it runs your package.json migration scripts through DBDock, so `npm run db:migrate` saves a checkpoint first, and creates `dbdock.config.ts`. `--remove` undoes it. See [Set up a project](/get-started/project-setup)
+- `dbdock.config.ts` with `defineConfig` from `dbdock/config`: the database, where checkpoints go, the encryption key, and `enabled`. See [dbdock.config.ts](/core/config-file)
+- `guard()` saves a checkpoint around migrations run from code. See [Migrations run from code](/sdk/guard)
+- On Windows, `dbdock run -- <command>` starts `.cmd` tools such as `npx` and `prisma` through `cmd.exe`, which Node cannot do without a shell
+- A command that is not installed says so, instead of `spawn ENOENT`
+- **Changed:** the backup setup wizard is now `dbdock init --backups`
+- Includes the 1.3.3 fix below
+
+## 1.3.3 (not published)
+
+This version was not published to npm. Its fix first shipped in 1.4.0.
+
+- `dbdock undo` no longer gives back access you had taken away, when your role has default privileges in the schema
+
+## 1.3.2
+
+- `npm audit` reports no vulnerabilities in DBDock's dependencies
+- Node.js 20 or later is required
+
+## 1.3.1
+
+- `dbdock undo` puts the database back to the checkpoint before the last change, and running it again undoes the undo
+- `dbdock changes` lists recent changes, who made them and their checkpoints
+- `dbdock run` with no command runs Prisma or Drizzle migrations
+- Restoring a checkpoint on Supabase leaves platform schemas such as `auth` and `storage` alone, and keeps grants and default privileges
+
+## 1.3.0
+
+- `dbdock run` saves a checkpoint, runs a change and keeps a record of it
+- `dbdock link` links a directory to DBDock Cloud without sharing database credentials
+- `dbdock restore <checkpoint-id>` restores a checkpoint
+- Encrypted backups that are cut short now fail instead of restoring partial data
+
+## 1.2.0
+
+- Storage deletion guard, deletion circuit breaker and recycle bin: DBDock can no longer delete objects outside its own folders, and deletes are soft by default
+
+## 1.1.26
 
 - `--driver` flag on `copydb` for serverless Postgres compatibility (Neon, Supabase pooler, PlanetScale Postgres)
 - Stricter TypeScript types across the codebase

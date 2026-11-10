@@ -1,0 +1,104 @@
+---
+title: "dbdock.config.ts"
+description: "The project config file for change records: which database to checkpoint, where checkpoints go, the encryption key, and turning DBDock off."
+icon: "file-code"
+---
+
+`npx dbdock init` creates this file. It holds the settings that `dbdock run`, `dbdock undo` and `guard()` use in this project.
+
+```typescript dbdock.config.ts
+import { defineConfig } from 'dbdock/config';
+
+export default defineConfig({
+  database: process.env.DATABASE_URL,
+  checkpoints: { storage: 'local' },
+  encryptionKey: process.env.DBDOCK_ENCRYPTION_SECRET,
+  enabled: true,
+});
+```
+
+Every option is optional. A project without the file keeps working from `dbdock.config.json` or environment variables.
+
+## Options
+
+| Option | What it does | Default |
+|---|---|---|
+| `database` | Connection URL of the database DBDock checkpoints. PostgreSQL, MySQL or MariaDB. It must be the one your migrations change. | `DATABASE_URL`, then `DBDOCK_DB_URL` |
+| `checkpoints` | Where checkpoints are saved: local disk, S3 or R2. See below. | Local disk, in `.dbdock/checkpoints` |
+| `encryptionKey` | 64 hexadecimal characters. Checkpoints are encrypted with it and cannot be restored without it. | `DBDOCK_ENCRYPTION_SECRET` |
+| `enabled` | `false` makes `dbdock run -- <command>` run the command alone, with no checkpoint and no record. `guard()` then runs your migrations alone too. | `true` |
+
+`dbdock undo` works whatever `enabled` says, because you run it on purpose.
+
+## Where checkpoints go
+
+<Tabs>
+  <Tab title="Local disk">
+    ```typescript
+    checkpoints: { storage: 'local', path: '.dbdock/checkpoints' },
+    ```
+
+    `path` is relative to the project. The folder gets its own `.gitignore`, so checkpoints are never committed. `DBDOCK_CHECKPOINT_DIR` overrides `path`.
+  </Tab>
+  <Tab title="AWS S3">
+    ```typescript
+    checkpoints: {
+      storage: 's3',
+      bucket: 'my-checkpoints',
+      region: 'eu-west-1',
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? '',
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? '',
+    },
+    ```
+
+    `region` defaults to `us-east-1`. Add `endpoint` for other S3-compatible services.
+  </Tab>
+  <Tab title="Cloudflare R2">
+    ```typescript
+    checkpoints: {
+      storage: 'r2',
+      accountId: process.env.R2_ACCOUNT_ID ?? '',
+      bucket: 'my-checkpoints',
+      accessKeyId: process.env.R2_ACCESS_KEY_ID ?? '',
+      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? '',
+    },
+    ```
+  </Tab>
+</Tabs>
+
+When the `CI` environment variable is set, DBDock refuses to save checkpoints on local disk, because they would be lost when the job ends. Use a bucket there, set `DBDOCK_CHECKPOINT_DIR` to a volume that lasts, or turn DBDock off there.
+
+## Turn DBDock off in some places
+
+The file is code, so `enabled` can depend on where it runs:
+
+```typescript
+enabled: !process.env.CI,                         // only on developer machines
+enabled: process.env.NODE_ENV === 'production',  // only in production
+```
+
+## How the file is read
+
+- **Names.** DBDock looks for `dbdock.config.ts`, `.mts`, `.cts`, `.js`, `.mjs` and `.cjs`, in that order. `init` creates `.ts` in TypeScript projects and `.mjs` otherwise.
+- **`.env` first.** The project's `.env` is loaded before the file runs, so `process.env.DATABASE_URL` works.
+- **Checked before anything changes.** A misspelled option, or an option whose environment variable is not set where the script runs, stops DBDock with the file's name and nothing else happens:
+
+  ```text
+  dbdock.config.ts has an option DBDock does not know: checkpoint. Known options: database, checkpoints, encryptionKey, enabled.
+  ```
+  ```text
+  database in dbdock.config.ts is empty. Is the environment variable it reads set here?
+  ```
+- **Priority.** Values in the file win. An option left out falls back to the environment variables above. When the file exists, `dbdock.config.json` is not read for change records.
+- **Light import.** `dbdock/config` only holds `defineConfig` and its types, so the file loads fast. `defineConfig` is also exported from `dbdock`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Set up a project" icon="wand-magic-sparkles" href="/get-started/project-setup">
+    What `init` changes in your scripts.
+  </Card>
+  <Card title="Encryption keys" icon="key" href="/security/key-management">
+    Generating, storing and rotating keys.
+  </Card>
+</CardGroup>

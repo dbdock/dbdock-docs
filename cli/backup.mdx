@@ -23,7 +23,7 @@ Runs `pg_dump`, optionally compresses and encrypts the output, and streams it di
 | `--compress` | Force compression on (overrides config) |
 | `--no-compress` | Force compression off (overrides config) |
 | `--encryption-key <key>` | Use a specific 64-char hex key for this backup |
-| `--compression-level <1-11>` | zstd compression level (default `6`) |
+| `--compression-level <1-11>` | Brotli compression level (default `6`) |
 
 ## Examples
 
@@ -82,7 +82,7 @@ See [Concepts → backup formats](/core/concepts#backup-formats) for when to pic
 
 1. **Connect** — validates database credentials
 2. **Dump** — runs `pg_dump` with your configured format
-3. **Compress** (if enabled) — zstd at configured level
+3. **Compress** (if enabled) — Brotli at configured level
 4. **Encrypt** (if enabled) — AES-256-GCM with key derived from secret
 5. **Upload** — streams to your storage provider, no temp files
 6. **Record metadata** — size, duration, flags, storage key

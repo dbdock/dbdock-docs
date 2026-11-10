@@ -1,0 +1,68 @@
+---
+title: 'Migrations run from code'
+description: 'Wrap a migrate() call in guard() so it saves a checkpoint first and keeps a record, like dbdock run does for a command.'
+---
+
+Some projects run migrations from code instead of a CLI: Drizzle's `migrate()`, Knex's `migrate.latest()`, TypeORM's `runMigrations()`. Wrap that call in `guard()`:
+
+```typescript scripts/migrate.ts
+import { guard } from 'dbdock';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { db } from '../src/db';
+
+await guard(() => migrate(db, { migrationsFolder: './drizzle' }));
+```
+
+`guard()` does what [`dbdock run`](/cli/run) does for a command: it saves a checkpoint, runs your function, compares the schema before and after, and keeps a record. It returns what your function returns. If your function throws, `guard()` throws an error whose message starts with yours and names the checkpoint to restore; your error is its `cause`. If the checkpoint cannot be saved, your function does not run. It uses the same settings as the CLI, from [dbdock.config.ts](/core/config-file) and the environment.
+
+```text
+✓ Checkpoint saved    cp_4JVSM7zA6qungpnC3MU5I   public · 539 Bytes · 0.3 s · local disk
+✓ Recorded            chg_NxIhMqg1_uteJraNqWeIy · sent to DBDock Cloud
+```
+
+## Skip the checkpoint when nothing is pending
+
+A deploy with no new migration would still save a checkpoint. To skip it, pass `when`. When it resolves `false`, your function runs alone:
+
+```typescript
+await guard(() => dataSource.runMigrations(), {
+  when: () => dataSource.showMigrations(), // true when a migration is pending
+});
+```
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `when` | A function. When it returns or resolves `false`, the migrations run without a checkpoint. |
+| `summary` | The record's summary when the schema did not change. Default: `Run migrations from code`. |
+| `actor` | Who made the change. Default: `DBDOCK_ACTOR`, then the operating system user name. |
+| `cwd` | The project folder to read settings from. Default: `process.cwd()`. |
+
+With `enabled: false` in the config file, `guard()` runs your function alone.
+
+## Run it from one place
+
+Use `guard()` in a migration script that runs once per deploy, not when every instance of your app starts. DBDock takes a database lock for each change, so two guarded changes at the same time cannot both run: the second one throws.
+
+## Lower-level functions
+
+`guard()` is built on two functions you can also call:
+
+```typescript
+import { runGuardedChange, restoreCheckpoint } from 'dbdock';
+
+const result = await runGuardedChange(() => runYourMigration(), {
+  kind: 'migration',
+  actor: 'Release runner',
+});
+await restoreCheckpoint(result.record.checkpointId, {
+  confirmLaterWrites: true,
+});
+```
+
+`restoreCheckpoint` removes writes made after the checkpoint, so it needs `confirmLaterWrites: true` or a `confirm` function. Ask the person running it first.
+
+<Note>
+  `import { guard } from 'dbdock'` loads the whole package, including its backup engine, and the project's `.env`. In a script that runs once per deploy, this does not matter.
+</Note>

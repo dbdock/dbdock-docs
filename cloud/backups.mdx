@@ -1,10 +1,10 @@
 ---
 title: "Backups & Restore"
-description: "Create encrypted, compressed database backups in DBDock Cloud, restore them, retry failures, download files, and apply retention — on demand or on a schedule."
+description: "Create compressed database backups in DBDock Cloud, restore them, retry failures, download files and apply retention, on demand or on a schedule."
 icon: "shield-check"
 ---
 
-A backup is a point-in-time snapshot of a connected database, encrypted and compressed, stored in your chosen [storage](/cloud/storage). DBDock Cloud runs the same engines as the [CLI](/cli/overview) — see [Concepts](/core/concepts) for the backup pipeline and formats.
+A backup is a full copy of a connected database, taken at the moment the backup runs. It is compressed, encrypted on Pro and Business, and stored in your chosen [storage](/cloud/storage). DBDock Cloud runs the same engines as the [CLI](/cli/overview). See [Concepts](/core/concepts) for the backup pipeline and formats.
 
 ## Create a backup
 
@@ -26,10 +26,12 @@ A backup is a point-in-time snapshot of a connected database, encrypted and comp
 
 ## Restore a backup
 
-Open any completed backup and choose **Restore**. You can restore into the original database or a different connection — useful for [refreshing staging](/guides/staging-refresh) from production.
+Open any completed backup and choose **Restore**. DBDock restores it into the database it came from. To fill a different database, such as staging, use [Copy database](/cli/copydb) or [refresh staging with the CLI](/guides/staging-refresh).
+
+Before the restore starts, DBDock saves a checkpoint of the database as it is now. If that checkpoint cannot be saved, the restore does not run. The restore and its checkpoint appear on the [Changes](/cloud/changes) page, so you can undo the restore.
 
 <Warning>
-  Restoring overwrites data in the target database. Double-check the target connection before you confirm.
+  A restore returns the database to the moment the backup was taken. Writes made after that, such as new orders or signups, are removed. It is not point-in-time recovery: you cannot pick a time between two backups.
 </Warning>
 
 ## Manage backups
@@ -55,7 +57,11 @@ Instead of deleting backups by hand, set a retention policy so DBDock keeps the 
 
 ## Encryption
 
-Backups are encrypted with **AES-256-GCM**. On paid plans, encryption is on by default. The encryption secret is what makes a backup restorable — store it safely and separately from the backups themselves. See [Encryption](/security/encryption).
+Encrypted backups use **AES-256-GCM** and are available on Pro and Business. Turn encryption on when you create a backup or a schedule. It is off unless you choose it. On Free, backups are not encrypted.
+
+Checkpoints that DBDock saves before a restore or copy are encrypted automatically on Pro and Business.
+
+The encryption secret is what makes a backup restorable. Store it safely and apart from the backups. See [Encryption](/security/encryption).
 
 ## Related
 

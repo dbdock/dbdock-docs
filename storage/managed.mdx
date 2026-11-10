@@ -3,7 +3,7 @@ title: 'DBDock Storage'
 description: 'Managed backup storage included with your plan — no bucket, no keys.'
 ---
 
-DBDock Storage is managed object storage that ships with your DBDock plan. Pick it in `dbdock init` and backups upload straight to your quota — you never create a bucket or paste an access key.
+DBDock Storage is managed object storage that ships with your DBDock plan. Pick it in `dbdock init --backups` and backups upload straight to your quota — you never create a bucket or paste an access key.
 
 <Note>
 DBDock Storage needs a signed-in account. Run `dbdock login` first. It's available on Pro and Business plans, with a small free-tier allowance for trying it out.
@@ -24,7 +24,7 @@ Because keys are scoped server-side, one account can never read or write another
 
 ```bash
 npx dbdock login       # one-time browser sign-in
-npx dbdock init        # choose "DBDock Storage (recommended)"
+npx dbdock init --backups   # choose "DBDock Storage (recommended)"
 ```
 
 `init` activates managed storage for your account and shows your current quota. The written `dbdock.config.json` is just:

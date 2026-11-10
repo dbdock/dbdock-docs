@@ -1,0 +1,90 @@
+---
+title: "Changes and checkpoints"
+description: "What DBDock records about a change to your database, when it saves a checkpoint, how to put a change back, and what it cannot see."
+icon: "plus-minus"
+---
+
+When a change goes through DBDock, DBDock saves a checkpoint of the database first. Then it writes one record of the change. If the change was bad, you put that checkpoint back.
+
+You find the records on the **Changes** page in the [dashboard](https://dbdock.xyz/changes), and with [`dbdock changes`](/cli/changes) in the terminal.
+
+## When DBDock saves a checkpoint
+
+- **Migrations run through the CLI.** After [`dbdock init`](/cli/init), your own scripts such as `npm run db:migrate`, plus [`dbdock run`](/cli/run) and [`guard()`](/sdk/guard).
+- **An undo.** [`dbdock undo`](/cli/undo) saves the database as it is now before it restores, so the undo can be undone.
+- **Restoring a backup** from the dashboard. The checkpoint is the database just before the restore.
+- **Copying a database** from the dashboard. The checkpoint is the target database, the one the copy will overwrite.
+
+A checkpoint has to finish before the change starts. If it cannot be saved, the change does not run.
+
+## Where checkpoints are kept
+
+| Change made from | Checkpoint kept in |
+|---|---|
+| The CLI | Your machine's disk (`.dbdock/checkpoints`), or your own S3 or R2 bucket. Set in [dbdock.config.ts](/core/config-file). DBDock Cloud never receives it. |
+| The dashboard | Your DBDock storage, with your other backups. It counts toward your storage. On Pro and Business it is encrypted. |
+
+## What DBDock records
+
+Changes are grouped by day, newest first. You can filter them by database and by person.
+
+Each row shows what happened in plain words, such as **Deleted rows**, **1 table added, 7 columns added** or **Restored a checkpoint**, and its status: **Running**, **Done** or **Failed**. Under it: the database, who made the change, when, and where it came from: the commit it deployed, the agent session, **CI**, **dashboard** or **local machine**.
+
+A change made by an AI agent shows the agent's name with **(agent)**, for example **Claude Code (agent)**.
+
+Click a row to see its details:
+
+| Detail | What it shows |
+|---|---|
+| Database | The linked project, or the dashboard connection. |
+| Who | The person or agent. |
+| When | The exact time it started, and how long it took. |
+| Came from | The commit, with a copy button, or the session or place it ran. |
+| Checkpoint | The checkpoint ID, with a copy button, and where it is kept. |
+| Put back | For a restore: which change's checkpoint it put back. |
+
+A record never holds your database password, your connection string, your SQL or your row data.
+
+## Put a change back
+
+Open the change and find **Put the database back to before this change**.
+
+<Tabs>
+  <Tab title="Changes made with the CLI">
+    The checkpoint is on your disk or in your bucket, which the dashboard cannot reach. Copy the command it shows and run it in the project folder:
+
+    ```bash
+    npx dbdock undo cp_CHECKPOINT_ID
+    ```
+
+    It shows what it will replace and asks first. See [dbdock undo](/cli/undo).
+  </Tab>
+  <Tab title="Changes made in the dashboard">
+    Choose **Undo to before this change**, then **Yes, restore it**. The restore gets its own row, which shows **Running** until it finishes.
+  </Tab>
+</Tabs>
+
+Either way, DBDock saves a checkpoint of the database as it is now before it restores. If the restore was a mistake, put that checkpoint back.
+
+<Warning>
+  Putting a checkpoint back removes everything written after it, such as new orders or signups.
+</Warning>
+
+A change that failed may have been partly applied. Its row says **Failed**, and you can still put the database back to before it.
+
+## What DBDock cannot see
+
+- **Changes that skip DBDock.** If a person, a script or an AI agent connects with the database URL and runs SQL, DBDock does not see it. Running a migration tool directly, as in `npx prisma migrate deploy`, skips it too. That change has no record and no checkpoint.
+- **The time between two checkpoints.** A checkpoint is a full copy of the database at one moment. DBDock cannot restore the database to a time between two checkpoints. This is not point-in-time recovery.
+- **MongoDB.** DBDock does not back up MongoDB, so it cannot save a checkpoint for it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Set up a project" icon="wand-magic-sparkles" href="/get-started/project-setup">
+    Run your migration scripts through DBDock.
+  </Card>
+  <Card title="Backups and restore" icon="shield-check" href="/cloud/backups">
+    How dashboard backups are taken and stored.
+  </Card>
+</CardGroup>

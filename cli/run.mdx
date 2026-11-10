@@ -1,0 +1,79 @@
+---
+title: 'dbdock run'
+description: 'Save a checkpoint, run a migration command or SQL file, and keep a record of the change.'
+---
+
+```bash
+npx dbdock run -- <your migration command>
+npx dbdock run --sql change.sql
+npx dbdock run
+```
+
+`run` saves a checkpoint of the database, then runs the change, then keeps a record of it. After [`dbdock init`](/cli/init), your package.json scripts call it for you, so you rarely type it.
+
+```text
+✓ Checkpoint saved    cp_OAO_Og6VUnQEFrMVTzGrq   public · 535 Bytes · 0.3 s · local disk
+→ Running             prisma migrate deploy
+✓ Change finished     1 table added, 2 columns added
+✓ Recorded            chg_c6p-8rf7siOoxoAgILDqG · sent to DBDock Cloud
+  To undo:            npx dbdock undo
+```
+
+## What it runs
+
+| Form | Runs |
+|---|---|
+| `dbdock run -- <command>` | Your command, for example `prisma migrate deploy` or `node scripts/migrate.js`. Everything after `--` is passed through unchanged. |
+| `dbdock run --sql <file>` | A SQL file, against the configured database. |
+| `dbdock run` | `prisma migrate deploy` or `drizzle-kit migrate`, when the project uses Prisma or Drizzle. |
+
+The command runs with your terminal attached, so prompts and colours work. On Windows, tools installed as `.cmd` files, such as `npx` and `prisma`, are started through `cmd.exe`.
+
+## Step by step
+
+1. **Lock.** DBDock takes a database lock, so two guarded changes cannot run on the same database at once.
+2. **Checkpoint.** It saves the schemas this database user owns, such as `public`. Schemas that belong to the platform, such as Supabase's `auth` and `storage`, are left out. If the checkpoint cannot be saved, the change does not run.
+3. **Change.** It runs your command or SQL file.
+4. **Summary.** For a command, it compares the schema before and after: `1 table added, 2 columns added`. For a SQL file, it lists the operations: `SQL operations: DELETE`.
+5. **Record.** It keeps a record on this machine, in `.dbdock/records`, and sends it to DBDock Cloud when the directory is [linked](/cli/link).
+
+If the change fails, the record says **Failed** and the output tells you how to put the database back:
+
+```text
+✗ Change failed       relation "shipments" does not exist
+  Checkpoint          cp_Vfj0zQ_GBY6iegm4jooxJ (saved before the change)
+  To put it back:     npx dbdock undo
+```
+
+`run` exits with code 1 when the change fails, so a deploy script stops there.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `--sql <file>` | Run a SQL file instead of a command. |
+| `--actor <name>` | Who made the change. Default: `DBDOCK_ACTOR`, then your operating system user name. |
+| `--agent <session>` | Mark the change as made by an AI agent, with its session ID. The dashboard shows the actor as an agent. |
+
+The record also notes the commit: `GITHUB_SHA`, `CI_COMMIT_SHA`, or the current git commit. It notes **CI** when the `CI` environment variable is set.
+
+## Settings
+
+`run` reads [dbdock.config.ts](/core/config-file), then `dbdock.config.json`, then environment variables such as `DATABASE_URL`. With `enabled: false` in the config file, `run -- <command>` runs the command alone, with no checkpoint and no record:
+
+```text
+  DBDock is off       enabled is false in dbdock.config.ts; no checkpoint
+```
+
+## Errors
+
+| Message | What to do |
+|---|---|
+| `CI needs your S3/R2 bucket (checkpoints in dbdock.config.ts), ...` | In CI, save checkpoints to your bucket, or set `enabled: !process.env.CI`. See [dbdock.config.ts](/core/config-file#where-checkpoints-go). |
+| `prisma was not found. Is it installed in this project?` | Install the tool, or run the script through your package manager so `node_modules/.bin` is on the path. |
+| `This database user owns no schema DBDock can checkpoint, so the change was not run.` | Connect as the user that owns your tables. |
+| `Set DATABASE_URL or DBDOCK_DB_URL locally before running a change.` | Set the database URL in `.env` or in `database` in the config file. |
+
+## Supported databases
+
+PostgreSQL, MySQL and MariaDB. Checkpoints use the database's own client tools, such as `pg_dump`, which must be installed. See [Installation](/get-started/installation).
