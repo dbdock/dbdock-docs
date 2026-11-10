@@ -14,11 +14,11 @@ One row per change: the time, the person or agent, the deploy or session, what c
 
 ## When it saves a checkpoint
 
-Before you restore a backup or copy a database from the dashboard. If the checkpoint is not saved, the change does not run. [See when checkpoints are saved](/cloud/changes#when-dbdock-saves-a-checkpoint).
+Before each migration your project runs through DBDock, and before you restore a backup or copy a database from the dashboard. If the checkpoint is not saved, the change does not run. [See when checkpoints are saved](/cloud/changes#when-dbdock-saves-a-checkpoint).
 
-## How to restore a checkpoint
+## How to put a change back
 
-Open **Changes** in the [dashboard](https://dbdock.xyz/changes), find the change, and choose **Restore checkpoint**. A restore removes writes made after the checkpoint. [See how restore works](/cloud/changes#restore-a-checkpoint).
+Run `npx dbdock undo` in the project, or open the change on the **Changes** page in the [dashboard](https://dbdock.xyz/changes). Putting a checkpoint back removes writes made after it. [See how it works](/cloud/changes#put-a-change-back).
 
 ## What it cannot see
 
@@ -26,12 +26,21 @@ Changes made directly with your database URL. If SQL does not go through DBDock,
 
 ## Get started
 
+```bash
+npm install --save-dev dbdock
+npx dbdock init        # runs your migration scripts through DBDock
+npm run db:migrate     # a checkpoint is saved first, then the migration runs
+```
+
 <CardGroup cols={2}>
+  <Card title="Set up a project" icon="wand-magic-sparkles" href="/get-started/project-setup">
+    Install DBDock once. Every migration your scripts run saves a checkpoint first.
+  </Card>
   <Card title="DBDock Cloud" icon="cloud" href="/get-started/quickstart-cloud">
     The dashboard at [dbdock.xyz](https://dbdock.xyz). Connect a database and take your first backup in the browser.
   </Card>
-  <Card title="DBDock CLI" icon="terminal" href="/get-started/quickstart">
-    An open-source, MIT-licensed command-line tool. Back up, restore and copy databases from your machine or CI.
+  <Card title="Backups with the CLI" icon="terminal" href="/get-started/quickstart">
+    Back up, restore and copy databases from your machine or CI.
   </Card>
 </CardGroup>
 

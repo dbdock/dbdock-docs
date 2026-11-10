@@ -1,10 +1,14 @@
 ---
-title: "CLI Quickstart"
+title: "Backups Quickstart (CLI)"
 description: "Go from zero to your first backup with the DBDock CLI in under 5 minutes — install, initialize, back up, and restore from your terminal."
 icon: "terminal"
 ---
 
 This guide takes you through setup, your first backup, and your first restore with the DBDock CLI. Total time: about 5 minutes.
+
+<Note>
+  Want a checkpoint before every migration instead? See [Set up a project](/get-started/project-setup).
+</Note>
 
 <Note>
   Prefer a dashboard? Follow the [Cloud Quickstart](/get-started/quickstart-cloud) instead. Want both? Do this, then [link the CLI to the cloud](/cloud-sync/overview).
@@ -16,10 +20,10 @@ This guide takes you through setup, your first backup, and your first restore wi
 
 ## 1. Initialize
 
-Run `init` once in your project directory. It walks you through everything interactively.
+Run the backup setup once in your project directory. It walks you through everything interactively.
 
 ```bash
-npx dbdock init
+npx dbdock init --backups
 ```
 
 It will ask for:

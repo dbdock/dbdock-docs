@@ -7,6 +7,33 @@ description: 'Common DBDock issues and how to fix them.'
 **First step, always:** `npx dbdock test`. It validates your database, storage, encryption, and alert config in one shot.
 </Tip>
 
+## Migrations and undo
+
+### A migration did not show up on the Changes page
+
+- **It skipped DBDock.** Running the tool directly, as in `npx prisma migrate deploy`, is not recorded. Run it through your script (`npm run db:migrate`) after [`dbdock init`](/cli/init), or through `dbdock run --`.
+- **The project is not linked.** The record is kept on the machine that ran it. Run [`dbdock link`](/cli/link), then [`dbdock sync`](/cli/sync) to send records that were kept.
+
+### `CI needs your S3/R2 bucket ...`
+
+In CI, a checkpoint on local disk would be lost when the job ends, so DBDock stops the script before the migration. Save checkpoints to your bucket with `checkpoints` in [dbdock.config.ts](/core/config-file#where-checkpoints-go), or turn DBDock off in CI with `enabled: !process.env.CI`.
+
+### `<option> in dbdock.config.ts is empty`
+
+The option reads an environment variable that is not set where the script runs, for example `database: process.env.DATABASE_URL` in CI. Set the variable there, or remove the option to use the default.
+
+### `dbdock.config.ts has an option DBDock does not know`
+
+A misspelling, such as `checkpoint` for `checkpoints`. The message lists the options DBDock knows.
+
+### `prisma was not found. Is it installed in this project?`
+
+The tool is not installed, or the command ran outside your package manager, so `node_modules/.bin` was not on the path. Install the tool, or run it through a package.json script.
+
+### `No recent change has a checkpoint for this database that this machine can read.`
+
+`undo` lists each change it passed over and why. Usually the checkpoint is on another machine's disk, or in a bucket this machine has no keys for. Run `undo` where the checkpoint is, or use the same storage settings and encryption key.
+
 ## Installation issues
 
 ### `pg_dump`, `pg_restore`, or `psql` not found

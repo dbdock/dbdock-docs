@@ -1,26 +1,75 @@
 ---
 title: 'dbdock init'
-description: 'Interactive setup wizard — run once per project.'
+description: "Set a project up once: run its migration scripts through DBDock and create dbdock.config.ts. --backups opens the backup setup wizard."
 ---
 
 ```bash
 npx dbdock init
 ```
 
-`init` creates your initial configuration. It's interactive — DBDock asks questions, you answer, and it generates the right files.
+`init` sets a project up so its own migration scripts save a checkpoint first. Run it once, next to `package.json`. It shows what it will change and asks before changing anything.
 
-## What it asks
+```text
+DBDock will:
+- Run these scripts through DBDock:
+  db:migrate
+    before  prisma migrate deploy
+    after   dbdock run -- prisma migrate deploy
+- Create dbdock.config.ts
+? Make these changes? (Y/n)
+```
 
-1. **Database connection** — host, port, user, database name
-2. **Storage provider** — DBDock Storage (managed, recommended), local, S3, R2, or Cloudinary
+After that, `npm run db:migrate` saves a checkpoint, runs the migration and keeps a record. The full walkthrough is in [Set up a project](/get-started/project-setup).
+
+## What it changes
+
+- **package.json scripts.** In each script that runs a [migration tool DBDock knows](/get-started/project-setup#what-init-recognises), it inserts `dbdock run -- ` in front of the tool and changes nothing else. In a chained script, only the migration part is wrapped:
+
+  ```diff
+  - "build": "prisma generate && prisma migrate deploy && next build"
+  + "build": "prisma generate && dbdock run -- prisma migrate deploy && next build"
+  ```
+
+  Environment prefixes such as `dotenv -e .env.production --`, `cross-env NODE_ENV=production` or `FOO=bar` stay in front, so DBDock sees the same environment as the tool.
+- **A db:migrate script**, if no script runs a migration but the project uses Prisma or Drizzle.
+- **dbdock.config.ts**, or `dbdock.config.mjs` in a project without TypeScript, unless a config file already exists. See [dbdock.config.ts](/core/config-file).
+
+Running `init` again changes nothing that is already set up. The indentation of `package.json` is kept.
+
+## What it tells you
+
+- The command to run next, in your package manager: `npm run db:migrate`, `pnpm db:migrate`, `yarn db:migrate` or `bun run db:migrate`.
+- How to add DBDock to the project, if it is not in `package.json` yet.
+- Which wrapped scripts usually run in CI, where DBDock needs a bucket or `enabled: false`.
+- Scripts it left alone and why, such as a `dotenv` prefix without `--`.
+- How to link the project to DBDock Cloud, if it is not linked.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `-y`, `--yes` | Make the changes without asking. Needed where there is no terminal to ask in, such as CI. Without it there, `init` prints the plan, changes nothing and exits with code 1. |
+| `--remove` | Take `dbdock run --` back out of the scripts. The config file stays until you delete it. |
+| `--backups` | Open the backup setup wizard instead. See below. |
+
+## Backup setup wizard
+
+```bash
+npx dbdock init --backups
+```
+
+Before 1.4.0, this was what `dbdock init` did. It sets up scheduled backups and is interactive. DBDock asks questions, you answer, and it generates the files.
+
+### What it asks
+
+1. **Database connection**: host, port, user, database name
+2. **Storage provider**: DBDock Storage (managed, recommended), local, S3, R2, or Cloudinary
 3. **Storage credentials** (for your own cloud buckets; DBDock Storage needs none)
-4. **Encryption** — enable/disable, generates a key if yes
-5. **Compression** — enable/disable, compression level
-6. **Alerts** — optional email (SMTP) and Slack setup
+4. **Encryption**: enable or disable; it generates a key if you enable it
+5. **Compression**: enable or disable, and the compression level
+6. **Alerts**: optional email (SMTP) and Slack setup
 
-## What it creates
-
-Two files:
+### What it creates
 
 <CardGroup cols={2}>
   <Card title="dbdock.config.json" icon="file-lines">
@@ -33,9 +82,9 @@ Two files:
 
 It also updates `.gitignore` to include `.env`, `backups/`, and `*.backup`.
 
-## Environment-only setup
+### Environment-only setup
 
-If you prefer to skip the config file entirely, you can configure DBDock via environment variables alone. Set these in `.env`:
+To skip the config file, configure backups with environment variables alone. Set these in `.env`:
 
 ```bash
 DBDOCK_DB_URL=postgresql://user:pass@host:5432/db
@@ -47,17 +96,17 @@ DBDOCK_STORAGE_SECRET_KEY=...
 
 See the [Configuration reference](/core/configuration) for the full list.
 
-## Re-running init
+### Re-running the wizard
 
-Running `init` again in a directory that already has a config file will ask whether to overwrite it. Existing values become defaults in the prompts, so you only need to change what you want to change.
+Running `init --backups` again in a directory that already has a config file asks whether to overwrite it. Existing values become defaults in the prompts, so you only change what you want to change.
 
 ## After init
 
 <CardGroup cols={2}>
-  <Card title="Verify setup" icon="stethoscope" href="/cli/test">
-    Run `dbdock test` to validate everything.
+  <Card title="Run a migration" icon="play" href="/cli/run">
+    How `dbdock run` saves a checkpoint and keeps a record.
   </Card>
-  <Card title="First backup" icon="download" href="/cli/backup">
-    Run `dbdock backup` to create your first backup.
+  <Card title="Undo a change" icon="rotate-left" href="/cli/undo">
+    Put the database back to the checkpoint before the last change.
   </Card>
 </CardGroup>

@@ -1,0 +1,28 @@
+---
+title: 'dbdock link'
+description: 'Link a project directory to DBDock Cloud, so its changes show up on the dashboard. Your database URL is not shared.'
+---
+
+```bash
+npx dbdock login
+npx dbdock link
+```
+
+`link` connects this directory to a project in DBDock Cloud. After that, each change made with [`dbdock run`](/cli/run) or [`dbdock undo`](/cli/undo) sends one record to the [Changes](https://dbdock.xyz/changes) page.
+
+A record holds the time, the person or agent, the commit or session, a summary of the change, its status and the checkpoint ID. Your database URL, credentials, SQL, row data and checkpoint files are not sent.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `--project <id>` | Link to an existing project, such as `proj_VE_dnZnqMt-wMrs527gIdA`. |
+| `--name <name>` | The name for a new project. |
+
+Without `--project`, `link` creates a project for this directory.
+
+The link is saved in `.dbdock/config.json`, which is safe to commit, so teammates and CI send their changes to the same project.
+
+## Requirements
+
+Sign in first with [`dbdock login`](/cli/login). A CI runner is not signed in unless you give it a token, so until then its records stay on the runner. See [Authentication](/cloud-sync/authentication).

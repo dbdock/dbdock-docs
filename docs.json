@@ -40,6 +40,7 @@
             "pages": [
               "index",
               "get-started/what-is-dbdock",
+              "get-started/project-setup",
               "get-started/quickstart-cloud",
               "get-started/quickstart",
               "get-started/installation"
@@ -49,6 +50,7 @@
             "group": "Core Concepts",
             "pages": [
               "core/concepts",
+              "core/config-file",
               "core/configuration"
             ]
           },
@@ -111,6 +113,10 @@
             "pages": [
               "cli/overview",
               "cli/init",
+              "cli/run",
+              "cli/undo",
+              "cli/changes",
+              "cli/link",
               "cli/backup",
               "cli/restore",
               "cli/copydb",
@@ -176,6 +182,7 @@
             "group": "SDK",
             "pages": [
               "sdk/overview",
+              "sdk/guard",
               "sdk/creating-backups",
               "sdk/listing-backups",
               "sdk/scheduling",
