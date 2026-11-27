@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "DBDock",
-  "description": "DBDock shows what changed in your database, who changed it, and lets you put it back. A checkpoint before each change, a record of it, and a restore.",
+  "description": "A way back for your Postgres migrations and agent SQL: a checkpoint before each change, a record of who ran it, and one command to put it back.",
   "logo": {
     "light": "/images/logo-primary.png",
     "dark": "/images/logo-white.png"

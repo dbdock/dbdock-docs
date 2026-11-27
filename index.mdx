@@ -1,12 +1,14 @@
 ---
 title: "DBDock Documentation"
-description: "DBDock shows what changed in your database, who changed it, and lets you put it back. Start here: what DBDock records, when it saves a checkpoint, how to restore it, and what it cannot see."
+description: "A way back for your Postgres migrations and agent SQL. Start here: the problem DBDock solves, when it saves a checkpoint, what it records, how to put a change back, and what it cannot see."
 icon: "house"
 ---
 
-DBDock shows what changed in your database, who changed it, and lets you put it back.
+**A way back for your Postgres migrations and agent SQL.**
 
-Before a change runs, DBDock saves a checkpoint of the database. Then it keeps a record: the time, the person, what changed and the checkpoint. If the change was bad, you restore that checkpoint.
+Most teams change production Postgres with commands they can't take back: the ORM migration in a deploy, a one-off script, SQL a coding agent wrote. Prisma and Drizzle only go forward, so when a change drops a column or empties the wrong table, the way back is your provider's restore. Depending on your plan it may not exist, may be a day old or may cost extra, and it rewinds the whole database to a time you have to pick.
+
+DBDock saves a checkpoint of your app's schemas to storage you control right before each change, refuses to run the change if that save fails, records who or what ran it, and puts your schemas back to that checkpoint with one command.
 
 ## What DBDock records
 
@@ -32,12 +34,18 @@ npx dbdock init        # runs your migration scripts through DBDock
 npm run db:migrate     # a checkpoint is saved first, then the migration runs
 ```
 
+Coding agents get the same checkpoint when they run SQL through DBDock, and the record names them:
+
+```bash
+npx dbdock run --sql change.sql --actor "Claude Code"
+```
+
 <CardGroup cols={2}>
   <Card title="Set up a project" icon="wand-magic-sparkles" href="/get-started/project-setup">
     Install DBDock once. Every migration your scripts run saves a checkpoint first.
   </Card>
   <Card title="DBDock Cloud" icon="cloud" href="/get-started/quickstart-cloud">
-    The dashboard at [dbdock.xyz](https://dbdock.xyz). Connect a database and take your first backup in the browser.
+    The dashboard at [dbdock.xyz](https://dbdock.xyz). See every change in one place. Restores and copies you run in the browser save a checkpoint first.
   </Card>
   <Card title="Backups with the CLI" icon="terminal" href="/get-started/quickstart">
     Back up, restore and copy databases from your machine or CI.
